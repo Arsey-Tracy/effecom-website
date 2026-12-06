@@ -22,6 +22,11 @@ function ToolIcon({ icon }: { icon: keyof typeof toolIcons }) {
   return <Icon aria-hidden="true" className="size-5" />;
 }
 
+function toolWorkspaceHref(slug: string): string {
+  if (slug === "video-captions" || slug === "captions") return "/captions";
+  return `/tools/${slug}`;
+}
+
 export function HeroSection() {
   return (
     <section className="landing-hero" id="home">
@@ -59,7 +64,7 @@ export function HeroSection() {
           <div className="landing-hero-tool-grid">
             {siteContent.tools.map((tool, index) => (
               <Link
-                href={`/products/${tool.slug}`}
+                href={toolWorkspaceHref(tool.slug)}
                 className={`landing-hero-tool landing-hero-tool-${index + 1}`}
                 key={tool.slug}
               >
@@ -110,7 +115,7 @@ export function FeatureSection() {
               <p className="landing-tool-card-title">{tool.title}</p>
               <h3>{tool.headline}</h3>
               <p className="landing-tool-card-description">{tool.description}</p>
-              <Link href={`/products/${tool.slug}`} className="landing-text-link">
+              <Link href={toolWorkspaceHref(tool.slug)} className="landing-text-link">
                 {tool.action}
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
@@ -119,14 +124,14 @@ export function FeatureSection() {
                 tool.slug === "speech-to-text" ||
                 tool.slug === "translation"
                   ? "Available to try"
-                  : "In development"}
+                  : "Sign in required"}
               </span>
             </article>
           ))}
         </div>
         <p className="landing-tools-note">
           Speech-to-text, translation, and text-to-speech are ready to try
-          without an account. Video captions are still in development.
+          without an account. Video captions require a signed-in account.
         </p>
       </div>
     </section>

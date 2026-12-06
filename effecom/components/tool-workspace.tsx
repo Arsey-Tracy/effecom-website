@@ -168,6 +168,14 @@ export function ToolWorkspace({ tool }: ToolWorkspaceProps) {
     setSpeechError("");
     setResult(null);
     setSpeechResult(null);
+    if (isTranslation && !text.trim()) {
+      setError("Enter text to translate.");
+      return;
+    }
+    if (isTranslation && !targetLanguage) {
+      setError("Choose a destination language.");
+      return;
+    }
     setLoading(true);
     try {
       let data: Record<string, unknown>;
@@ -178,28 +186,14 @@ export function ToolWorkspace({ tool }: ToolWorkspaceProps) {
         }
         formData.append("audio", audioFile);
         formData.append("language", sttLanguage);
-        try {
-          data = await apiRequest<Record<string, unknown>>(
-            "/api/v1/stt/",
-            { method: "POST", body: formData },
-          );
-        } catch (cause: unknown) {
-          if (!(cause instanceof ApiError) || cause.status !== 401) {
-            throw cause;
-          }
-          await apiRequest("/api/v1/guest/session/", {
-            method: "POST",
-            body: JSON.stringify({}),
-          });
-          data = await apiRequest<Record<string, unknown>>(
-            "/api/v1/stt/",
-            { method: "POST", body: formData },
-          );
-        }
+        data = await apiRequest<Record<string, unknown>>(
+          "/api/v1/stt/",
+          { method: "POST", body: formData },
+        );
       } else {
         const payload = isTranslation
           ? {
-              text,
+              text: text.trim(),
               ...(sourceLanguage ? { source_language: sourceLanguage } : {}),
               target_language: targetLanguage,
             }
@@ -213,24 +207,10 @@ export function ToolWorkspace({ tool }: ToolWorkspaceProps) {
           body: JSON.stringify(payload),
         };
         if (isTranslation) {
-          try {
-            data = await apiRequest<Record<string, unknown>>(
-              "/api/v1/translations/",
-              request,
-            );
-          } catch (cause: unknown) {
-            if (!(cause instanceof ApiError) || cause.status !== 401) {
-              throw cause;
-            }
-            await apiRequest("/api/v1/guest/session/", {
-              method: "POST",
-              body: JSON.stringify({}),
-            });
-            data = await apiRequest<Record<string, unknown>>(
-              "/api/v1/translations/",
-              request,
-            );
-          }
+          data = await apiRequest<Record<string, unknown>>(
+            "/api/v1/translations/",
+            request,
+          );
           setResult(data);
           if (speakTranslation) {
             const textToSpeak = findResponseValue(data, [

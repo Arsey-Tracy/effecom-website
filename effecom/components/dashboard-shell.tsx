@@ -4,33 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  AudioLines,
-  Captions,
-  House,
-  Languages,
   LogOut,
-  Settings,
-  UserRound,
-  Volume2,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { apiRequest } from "@/lib/api";
-
-const navigation = [
-  { label: "Overview", href: "/dashboard", icon: House },
-  { label: "Speech to text", href: "/tools/speech-to-text", icon: AudioLines },
-  { label: "Text to speech", href: "/tools/text-to-speech", icon: Volume2 },
-  { label: "Translation", href: "/tools/translation", icon: Languages },
-  { label: "Captions", href: "/captions", icon: Captions },
-];
-
-const accountNavigation = [
-  { label: "Profile", href: "/profile", icon: UserRound },
-  { label: "Settings", href: "/settings", icon: Settings },
-];
+import { SESSION_COOKIE_NAME } from "@/lib/auth-cookie";
+import { routes } from "@/lib/routes";
+import { DashboardSidebar } from "@/components/dashboard-sidebar";
 
 export function ProtectedDashboard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -40,12 +23,16 @@ export function ProtectedDashboard({ children }: { children: React.ReactNode }) 
         if (!cancelled) setReady(true);
       })
       .catch(() => {
-        if (!cancelled) router.replace("/login");
+        if (cancelled) return;
+        document.cookie = `${SESSION_COOKIE_NAME}=; Max-Age=0; Path=/; SameSite=Lax`;
+        router.replace(
+          `${routes.login}?next=${encodeURIComponent(pathname)}`,
+        );
       });
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, [pathname, router]);
 
   if (!ready) {
     return (
@@ -63,6 +50,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState("");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   async function signOut() {
     setSigningOut(true);
@@ -77,25 +65,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     }
   }
 
-  function renderLinks(
-    items: ReadonlyArray<{ label: string; href: string; icon: LucideIcon }>,
-  ) {
-    return items.map(({ label, href, icon: Icon }) => {
-      const active = href === "/dashboard"
-        ? pathname === href
-        : pathname === href || pathname.startsWith(`${href}/`);
-      return (
-        <Link
-          key={href}
-          href={href}
-          aria-current={active ? "page" : undefined}
-          className={`dashboard-nav-link${active ? " is-active" : ""}`}
-        >
-          <Icon aria-hidden="true" className="size-4" />
-          <span>{label}</span>
-        </Link>
-      );
-    });
+  function toggleSidebar() {
+    setSidebarCollapsed((collapsed) => !collapsed);
   }
 
   return (
@@ -119,13 +90,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {error && <p className="dashboard-shell-error" role="alert">{error}</p>}
-      <div className="dashboard-frame">
-        <aside className="dashboard-sidebar" aria-label="Workspace navigation">
-          <p className="dashboard-nav-label">Workspace</p>
-          <nav>{renderLinks(navigation)}</nav>
-          <p className="dashboard-nav-label dashboard-account-label">Account</p>
-          <nav>{renderLinks(accountNavigation)}</nav>
-        </aside>
+      <div
+        className="dashboard-frame"
+        data-sidebar-collapsed={sidebarCollapsed ? "true" : undefined}
+      >
+        <DashboardSidebar
+          pathname={pathname}
+          collapsed={sidebarCollapsed}
+          onToggle={toggleSidebar}
+        />
         <div className="dashboard-main">{children}</div>
       </div>
     </div>

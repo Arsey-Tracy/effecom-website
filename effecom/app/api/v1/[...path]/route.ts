@@ -1,4 +1,9 @@
 import { NextResponse } from "next/server";
+import {
+  activeSessionCookie,
+  clearedSessionCookie,
+  isSecureRequest,
+} from "@/lib/auth-cookie";
 
 export const maxDuration = 240;
 
@@ -6,8 +11,10 @@ const backendOrigin = (
   process.env.EFFECOM_BACKEND_URL ??
   (process.env.NODE_ENV === "production"
     ? "https://effecom-backend.onrender.com"
-    : "http://localhost:8000")
-).replace(/\/+$/, "");
+    : "http://127.0.0.1:8000")
+)
+  .replace(/\/+$/, "")
+  .replace(/^http:\/\/localhost(?=[:/]|$)/i, "http://127.0.0.1");
 
 const hopByHopHeaders = new Set([
   "connection",
@@ -39,16 +46,31 @@ async function proxyRequest(request: Request, context: RouteContext) {
   for (const header of hopByHopHeaders) headers.delete(header);
 
   const hasBody = !["GET", "HEAD"].includes(request.method);
-  const init: RequestInit & { duplex: "half" } = {
-    method: request.method,
-    headers,
-    body: hasBody ? request.body : undefined,
-    redirect: "manual",
-    signal: AbortSignal.timeout(220_000),
-    duplex: "half",
-  };
+  const isJsonRequest = headers
+    .get("content-type")
+    ?.toLowerCase()
+    .includes("application/json");
+  const isSpeechToTextRequest =
+    request.method === "POST" && path.length === 1 && path[0] === "stt";
 
   try {
+    // Keep STT uploads buffered so the backend receives a known content length.
+    const body = hasBody
+      ? isJsonRequest || isSpeechToTextRequest
+        ? await request.arrayBuffer()
+        : request.body
+      : undefined;
+    const init: RequestInit & { duplex?: "half" } = {
+      method: request.method,
+      headers,
+      body,
+      redirect: "manual",
+      signal: AbortSignal.timeout(220_000),
+    };
+    if (hasBody && !isJsonRequest && !isSpeechToTextRequest) {
+      init.duplex = "half";
+    }
+
     const upstream = await fetch(upstreamUrl, init);
     const responseHeaders = new Headers();
     upstream.headers.forEach((value, name) => {
@@ -58,6 +80,22 @@ async function proxyRequest(request: Request, context: RouteContext) {
     });
     for (const cookie of upstream.headers.getSetCookie()) {
       responseHeaders.append("set-cookie", cookie);
+    }
+
+    const authAction = path.join("/");
+    if (
+      upstream.ok &&
+      (authAction === "auth/login" || authAction === "auth/register")
+    ) {
+      responseHeaders.append(
+        "set-cookie",
+        activeSessionCookie(isSecureRequest()),
+      );
+    } else if (upstream.ok && authAction === "auth/logout") {
+      responseHeaders.append(
+        "set-cookie",
+        clearedSessionCookie(isSecureRequest()),
+      );
     }
 
     return new Response(

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api";
+import { safeDashboardDestination } from "@/lib/routes";
 
 type AccountFormProps = {
   mode: "login" | "register";
@@ -14,6 +15,8 @@ export function AccountForm({ mode }: AccountFormProps) {
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -27,6 +30,14 @@ export function AccountForm({ mode }: AccountFormProps) {
     if (!password) errors.password = "Password is required.";
     else if (isRegister && password.length < 8)
       errors.password = "Password must be at least 8 characters.";
+    if (
+      isRegister &&
+      confirmPassword &&
+      confirmPassword !== password
+    )
+      errors.confirmPassword = "Passwords do not match.";
+    if (isRegister && !confirmPassword)
+      errors.confirmPassword = "Confirm your password.";
     if (isRegister && !firstName.trim())
       errors.firstName = "First name is required.";
     setFieldErrors(errors);
@@ -45,12 +56,18 @@ export function AccountForm({ mode }: AccountFormProps) {
           method: "POST",
           body: JSON.stringify(
             isRegister
-              ? { email: email.trim(), first_name: firstName.trim(), password }
+              ? {
+                  email: email.trim(),
+                  first_name: firstName.trim(),
+                  password,
+                  confirm_password: confirmPassword,
+                }
               : { email: email.trim(), password },
           ),
         },
       );
-      router.replace("/dashboard");
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(safeDashboardDestination(next));
       router.refresh();
     } catch (cause: unknown) {
       setError(
@@ -80,6 +97,7 @@ export function AccountForm({ mode }: AccountFormProps) {
               autoComplete="given-name"
               maxLength={150}
               required
+              disabled={loading}
               value={firstName}
               onChange={(event) => {
                 setFirstName(event.target.value);
@@ -97,6 +115,7 @@ export function AccountForm({ mode }: AccountFormProps) {
             autoComplete="email"
             type="email"
             required
+            disabled={loading}
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
@@ -109,21 +128,54 @@ export function AccountForm({ mode }: AccountFormProps) {
         </label>
         <label>
           Password
-          <input
-            autoComplete={isRegister ? "new-password" : "current-password"}
-            type="password"
-            minLength={isRegister ? 8 : undefined}
-            required
-            value={password}
-            onChange={(event) => {
-              setPassword(event.target.value);
-              setFieldErrors((e) => ({ ...e, password: "" }));
-            }}
-          />
+          <span className="account-password-wrap">
+            <input
+              autoComplete={isRegister ? "new-password" : "current-password"}
+              type={showPassword ? "text" : "password"}
+              minLength={isRegister ? 8 : undefined}
+              required
+              disabled={loading}
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setFieldErrors((e) => ({ ...e, password: "", confirmPassword: "" }));
+              }}
+            />
+            <button
+              className="account-password-toggle"
+              type="button"
+              disabled={loading}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((visible) => !visible)}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </span>
           {fieldErrors.password && (
             <span className="tool-error">{fieldErrors.password}</span>
           )}
         </label>
+        {isRegister && (
+          <label>
+            Confirm password
+            <input
+              autoComplete="new-password"
+              type={showPassword ? "text" : "password"}
+              minLength={8}
+              required
+              disabled={loading}
+              value={confirmPassword}
+              onChange={(event) => {
+                setConfirmPassword(event.target.value);
+                setFieldErrors((e) => ({ ...e, confirmPassword: "" }));
+              }}
+            />
+            {fieldErrors.confirmPassword && (
+              <span className="tool-error">{fieldErrors.confirmPassword}</span>
+            )}
+          </label>
+        )}
         {error && (
           <p className="tool-error" role="alert">
             {error}
@@ -134,7 +186,16 @@ export function AccountForm({ mode }: AccountFormProps) {
           type="submit"
           disabled={loading}
         >
-          {loading ? "Please wait…" : isRegister ? "Create account" : "Sign in"}
+          {loading ? (
+            <span className="inline-flex items-center gap-2">
+              <span className="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              <span>{isRegister ? "Creating account…" : "Signing in…"}</span>
+            </span>
+          ) : isRegister ? (
+            "Create account"
+          ) : (
+            "Sign in"
+          )}
         </button>
       </form>
       <p className="account-switch">

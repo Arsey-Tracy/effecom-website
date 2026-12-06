@@ -44,7 +44,11 @@ function statusLabel(video: CaptionVideo) {
   return video.status.replaceAll("_", " ");
 }
 
-export function CaptionDashboard() {
+export function CaptionDashboard({
+  basePath = "/captions",
+}: {
+  basePath?: string;
+}) {
   const [videos, setVideos] = useState<CaptionVideo[]>([]);
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(1);
@@ -218,7 +222,7 @@ export function CaptionDashboard() {
             <p className="landing-kicker">LOCAL AI CAPTIONING</p>
             <h2>Upload a video</h2>
           </div>
-          <Link className="caption-audio-link" href="/captions/audio">
+          <Link className="caption-audio-link" href={`${basePath}/audio`}>
             <Captions aria-hidden="true" size={16} />
             Audio captions
           </Link>
@@ -353,7 +357,8 @@ export function CaptionDashboard() {
                       type="button"
                       size="sm"
                       variant="outline"
-                      render={<Link href={`/captions/${encodeURIComponent(video.id)}`} />}
+                      nativeButton={false}
+                      render={<Link href={`${basePath}/${encodeURIComponent(video.id)}`} />}
                     >
                       Open <ExternalLink aria-hidden="true" />
                     </Button>

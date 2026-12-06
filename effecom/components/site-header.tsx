@@ -14,8 +14,15 @@ function localHref(href: string, pathname: string) {
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      setHasSession(document.cookie.includes("effecom_session"));
+    }
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -32,6 +39,10 @@ export function SiteHeader() {
   function closeMenu() {
     setMenuOpen(false);
   }
+
+  const accountLink = hasSession
+    ? { label: "Dashboard", href: "/dashboard" }
+    : { label: "Sign in", href: "/login" };
 
   return (
     <header className="site-header landing-header sticky top-0 z-50">
@@ -86,19 +97,20 @@ export function SiteHeader() {
               ))}
             </div>
           </details>
-          {siteContent.navigation.slice(1).map((item) => {
-            const href = localHref(item.href, pathname);
-            return (
-              <Link
-                key={item.label}
-                href={href}
-                className="landing-nav-link"
-                aria-current={pathname === href ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+          <Link
+            href={localHref("#about", pathname)}
+            className="landing-nav-link"
+            aria-current={pathname === "/#about" ? "page" : undefined}
+          >
+            About
+          </Link>
+          <Link
+            href={accountLink.href}
+            className="landing-nav-link"
+            aria-current={pathname === accountLink.href ? "page" : undefined}
+          >
+            {accountLink.label}
+          </Link>
         </nav>
 
         <Link className="landing-header-cta" href={localHref("#tools", pathname)}>
@@ -143,19 +155,14 @@ export function SiteHeader() {
             </Link>
           ))}
         </div>
-        {siteContent.navigation.slice(1).map((item) => {
-          const href = localHref(item.href, pathname);
-          return (
-            <Link
-              href={href}
-              key={item.label}
-              onClick={closeMenu}
-              aria-current={pathname === href ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
+        <a href={localHref("#about", pathname)} onClick={closeMenu}>About</a>
+        <Link
+          href={accountLink.href}
+          onClick={closeMenu}
+          aria-current={pathname === accountLink.href ? "page" : undefined}
+        >
+          {accountLink.label}
+        </Link>
         <Link
           className="landing-mobile-cta"
           href={localHref("#tools", pathname)}

@@ -59,8 +59,8 @@ export const siteContent = {
       title: "Video Captions",
       headline: "Make video content easier to follow.",
       description:
-        "Video captions are in development. The planned tool will make video speech easier to follow.",
-      action: "Explore Video Captions",
+        "Create, edit, and export timed captions for your video content.",
+      action: "Open Video Captions",
       icon: "captions",
     },
   ],

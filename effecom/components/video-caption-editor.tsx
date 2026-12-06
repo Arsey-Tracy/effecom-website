@@ -45,7 +45,13 @@ function errorText(cause: unknown, fallback: string) {
   return cause instanceof Error ? cause.message : fallback;
 }
 
-export function VideoCaptionEditor({ videoId }: { videoId: string }) {
+export function VideoCaptionEditor({
+  videoId,
+  basePath = "/captions",
+}: {
+  videoId: string;
+  basePath?: string;
+}) {
   const [video, setVideo] = useState<CaptionVideo | null>(null);
   const [track, setTrack] = useState<CaptionTrack | null>(null);
   const [segments, setSegments] = useState<CaptionSegment[]>([]);
@@ -327,7 +333,7 @@ export function VideoCaptionEditor({ videoId }: { videoId: string }) {
     return (
       <main id="main-content" className="dashboard-page">
         <div className="dashboard-inner">
-          <Link className="caption-back-link" href="/captions"><ArrowLeft size={16} /> All videos</Link>
+          <Link className="caption-back-link" href={basePath}><ArrowLeft size={16} /> All videos</Link>
           {error && <p className="tool-error" role="alert">{error}</p>}
         </div>
       </main>
@@ -343,7 +349,7 @@ export function VideoCaptionEditor({ videoId }: { videoId: string }) {
     <main id="main-content" className="dashboard-page caption-workspace-page">
       <div className="dashboard-inner">
         <div className="caption-workspace-toolbar">
-          <Link className="caption-back-link" href="/captions">
+          <Link className="caption-back-link" href={basePath}>
             <ArrowLeft aria-hidden="true" size={16} /> All videos
           </Link>
           {video.status === "uploaded" || video.status === "failed" ? (

@@ -3,6 +3,8 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from "axios";
 import { apiErrorMessage } from "@/lib/api-errors";
+import { SESSION_COOKIE_NAME } from "@/lib/auth-cookie";
+import { isDashboardPath, routes, safeDashboardDestination } from "@/lib/routes";
 
 export class ApiError extends Error {
   status: number;
@@ -13,6 +15,12 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
+
+export type ApiAudience = "guest" | "account";
+
+export type ApiRequestInit = RequestInit & {
+  audience?: ApiAudience;
+};
 
 const MAX_STT_UPLOAD_BYTES = 4 * 1024 * 1024;
 const apiClient = axios.create({
@@ -90,6 +98,18 @@ apiClient.interceptors.response.use(
         await refreshRequest;
         return apiClient.request(config);
       } catch {
+        if (
+          typeof window !== "undefined" &&
+          isDashboardPath(window.location.pathname)
+        ) {
+          document.cookie = `${SESSION_COOKIE_NAME}=; Max-Age=0; Path=/; SameSite=Lax`;
+          const next = safeDashboardDestination(
+            `${window.location.pathname}${window.location.search}`,
+          );
+          window.location.replace(
+            `${routes.login}?next=${encodeURIComponent(next)}`,
+          );
+        }
         throw toApiError(error);
       }
     }
@@ -107,10 +127,13 @@ function getHeaders(headers: HeadersInit | undefined) {
 
 export async function apiRequest<T>(
   path: string,
-  init: RequestInit = {},
+  init: ApiRequestInit = {},
 ): Promise<T> {
   const method = (init.method ?? "GET").toUpperCase();
   const headers = getHeaders(init.headers);
+  if (init.audience) {
+    headers["X-Effecom-Audience"] = init.audience;
+  }
   const formData =
     typeof FormData !== "undefined" && init.body instanceof FormData
       ? init.body

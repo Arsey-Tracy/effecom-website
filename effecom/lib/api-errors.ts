@@ -41,11 +41,11 @@ export function apiErrorMessage(payload: unknown, status: number): string {
 
   const detail = errorPayload.detail ?? apiError;
   if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    const list = detail.map(String).filter(Boolean);
+    if (list.length > 0) return list.join(" ");
+  }
 
-  const messages = collectMessages(
-    Object.fromEntries(
-      Object.entries(errorPayload).filter(([field]) => field !== "detail"),
-    ),
-  );
+  const messages = collectMessages(errorPayload);
   return messages.join(" ") || `Request failed (${status}).`;
 }
