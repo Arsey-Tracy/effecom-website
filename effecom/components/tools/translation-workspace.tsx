@@ -479,7 +479,7 @@ export function TranslationWorkspace({
 
           {/* Target Text Pane */}
           <div className="flex flex-col p-4 bg-muted/10">
-            <div className="min-h-[140px] flex-1">
+            <div className="min-h-35 flex-1">
               {translating ? (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground pt-2">
                   <Loader2 className="size-4 animate-spin text-primary" />
