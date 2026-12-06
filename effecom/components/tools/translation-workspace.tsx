@@ -8,7 +8,7 @@ import {
   Trash2,
   Volume2,
 } from "lucide-react";
-import { ApiError, apiRequest } from "@/lib/api";
+import { apiRequest } from "@/lib/api";
 import {
   AudioPlayer,
   CopyButton,
@@ -51,6 +51,9 @@ export function TranslationWorkspace({
   const [languages, setLanguages] = useState<LanguageItem[]>([]);
   const [voices, setVoices] = useState<{ language: string; name: string }[]>([]);
   const [maxLength, setMaxLength] = useState(2000);
+  const [setupErrors, setSetupErrors] = useState<string[]>([]);
+  const [setupLoading, setSetupLoading] = useState(true);
+  const [setupRetryCount, setSetupRetryCount] = useState(0);
 
   const [sourceLanguage, setSourceLanguage] = useState(""); // "" = detect automatically
   const [targetLanguage, setTargetLanguage] = useState("eng");
@@ -69,14 +72,18 @@ export function TranslationWorkspace({
   const [guestUsage, setGuestUsage] = useState<GuestUsage | null>(null);
   const [history, setHistory] = useState<TranslationRecord[]>([]);
 
-  // Load languages, options, and audience-specific data
   useEffect(() => {
     let active = true;
 
-    // Load translation languages
-    apiRequest<LanguageItem[]>("/api/v1/languages/?capability=translation")
-      .then((data) => {
-        if (!active) return;
+    Promise.allSettled([
+      apiRequest<LanguageItem[]>("/api/v1/languages/?capability=translation"),
+      apiRequest<ToolOptions>("/api/v1/auth/options/"),
+    ]).then(([languageResult, optionsResult]) => {
+      if (!active) return;
+      const failures: string[] = [];
+
+      if (languageResult.status === "fulfilled") {
+        const data = languageResult.value;
         setLanguages(data);
         const hasEng = data.some((item) => item.code === "eng");
         if (hasEng) {
@@ -84,19 +91,30 @@ export function TranslationWorkspace({
         } else if (data.length > 0) {
           setTargetLanguage(data[0].code);
         }
-      })
-      .catch(() => {
-        // Fallback options
-      });
+      } else {
+        failures.push("Could not load translation languages.");
+      }
 
-    // Load auth options (voices and max_text_length)
-    apiRequest<ToolOptions>("/api/v1/auth/options/")
-      .then((data) => {
-        if (!active) return;
+      if (optionsResult.status === "fulfilled") {
+        const data = optionsResult.value;
         setVoices(data.voices);
         setMaxLength(data.max_text_length || 2000);
-      })
-      .catch(() => {});
+      } else {
+        failures.push("Could not load voice options.");
+      }
+
+      setSetupErrors(failures);
+      setSetupLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [setupRetryCount]);
+
+  // Load audience-specific data
+  useEffect(() => {
+    let active = true;
 
     // Audience-specific initialization
     if (audience === "guest") {
@@ -149,6 +167,13 @@ export function TranslationWorkspace({
       setSourceText(targetText);
       setTargetText(sourceText);
     }
+    setAudioUrl(null);
+  }
+
+  function clearTranslationResult() {
+    setTargetText("");
+    setAudioUrl(null);
+    setSpeechError("");
   }
 
   async function handleDetectLanguage() {
@@ -281,18 +306,46 @@ export function TranslationWorkspace({
       )}
 
       <ErrorAlert message={error} onDismiss={() => setError("")} />
+      {setupErrors.length > 0 && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          <p>{setupErrors.join(" ")}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSetupErrors([]);
+              setSetupLoading(true);
+              setSetupRetryCount((count) => count + 1);
+            }}
+            disabled={setupLoading}
+            className="rounded-md border border-current px-3 py-1.5 font-medium disabled:opacity-60"
+          >
+            {setupLoading ? "Retrying…" : "Retry settings"}
+          </button>
+        </div>
+      )}
 
       {/* Main Two-Pane Translation Card */}
       <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
         {/* Language Controls Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-muted/30 px-4 py-3">
           <div className="flex items-center gap-2">
+            <label
+              htmlFor="translation-source-language"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              From
+            </label>
             <select
               value={sourceLanguage}
               onChange={(e) => {
                 setSourceLanguage(e.target.value);
                 setDetectedLanguage(null);
+                clearTranslationResult();
               }}
+              id="translation-source-language"
               className="h-9 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
               disabled={translating}
             >
@@ -317,17 +370,25 @@ export function TranslationWorkspace({
             disabled={!sourceLanguage || translating}
             className="inline-flex size-8 items-center justify-center rounded-full hover:bg-muted text-muted-foreground hover:text-foreground disabled:opacity-40 transition-colors"
             title="Swap languages"
+            aria-label="Swap source and target languages"
           >
             <ArrowLeftRight className="size-4" />
           </button>
 
           <div className="flex items-center gap-2">
+            <label
+              htmlFor="translation-target-language"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              To
+            </label>
             <select
               value={targetLanguage}
               onChange={(e) => {
                 setTargetLanguage(e.target.value);
-                setAudioUrl(null);
+                clearTranslationResult();
               }}
+              id="translation-target-language"
               className="h-9 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
               disabled={translating}
             >
@@ -346,11 +407,20 @@ export function TranslationWorkspace({
         <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
           {/* Source Text Pane */}
           <div className="flex flex-col p-4">
+            <label
+              htmlFor="translation-source-text"
+              className="mb-2 text-xs font-semibold text-muted-foreground"
+            >
+              Text to translate
+            </label>
             <textarea
+              id="translation-source-text"
               value={sourceText}
               onChange={(e) => {
                 setSourceText(e.target.value);
                 setError("");
+                setDetectedLanguage(null);
+                clearTranslationResult();
               }}
               maxLength={maxLength}
               rows={7}
@@ -440,7 +510,12 @@ export function TranslationWorkspace({
           <button
             type="button"
             onClick={handleTranslate}
-            disabled={translating || !sourceText.trim()}
+            disabled={
+              translating ||
+              setupLoading ||
+              languages.length === 0 ||
+              !sourceText.trim()
+            }
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50 transition-colors"
           >
             {translating ? (

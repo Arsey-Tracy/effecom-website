@@ -5693,3 +5693,201 @@ body {
     max-width: 92%;
   }
 }
+
+.landing-header,
+.landing-header ~ main,
+.landing-footer {
+  color-scheme: light;
+  --paper: #f7f6f0;
+  --warm: #edf3ee;
+  --sage-light: #e3eee8;
+  --sage: #bfd7cb;
+  --surface-muted: #eaf0ec;
+  --forest: #187669;
+  --forest-deep: #10584f;
+  --ink: #172e2c;
+  --ink-soft: #435a55;
+  --line: #d5e0da;
+  --coral: #b6634b;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #fffefa;
+  --card-foreground: var(--ink);
+  --popover: #fffefa;
+  --popover-foreground: var(--ink);
+  --primary: var(--forest-deep);
+  --primary-foreground: #fffefa;
+  --secondary: var(--sage-light);
+  --secondary-foreground: var(--ink);
+  --muted-foreground: #586d67;
+  --accent: #f4e3db;
+  --accent-foreground: #713a2a;
+  --destructive: #a9362b;
+  --border: var(--line);
+  --input: #fffefa;
+  --ring: var(--forest);
+}
+
+.landing-header {
+  border-bottom: 1px solid var(--line);
+  background: rgb(247 246 240 / 94%);
+  box-shadow: 0 6px 22px rgb(23 46 44 / 5%);
+  backdrop-filter: blur(14px);
+}
+
+.landing-header ~ main {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.landing-hero {
+  background:
+    radial-gradient(ellipse at 82% 18%, rgb(191 215 203 / 45%), transparent 34%),
+    radial-gradient(ellipse at 8% 86%, rgb(244 227 219 / 45%), transparent 30%),
+    linear-gradient(140deg, #f8f6f0, #f0f4ef);
+}
+
+.landing-hero-tools,
+.landing-tool-card {
+  border-color: var(--line);
+  background: var(--card);
+}
+
+.landing-hero-bottom {
+  border-color: var(--line);
+  color: var(--muted-foreground);
+}
+
+.landing-tools-section {
+  background: var(--warm);
+}
+
+.landing-section-heading > p,
+.landing-tool-card-description,
+.landing-about-copy > p:not(.landing-kicker):not(.landing-about-signoff) {
+  color: var(--ink-soft);
+}
+
+.landing-tool-card {
+  box-shadow: 0 5px 18px rgb(23 46 44 / 4%);
+}
+
+.landing-tool-card:hover {
+  border-color: var(--sage);
+  box-shadow: 0 16px 34px rgb(23 46 44 / 9%);
+}
+
+.landing-tool-card-index,
+.landing-tools-note {
+  color: var(--muted-foreground);
+}
+
+.landing-tool-status {
+  background: var(--sage-light);
+  color: var(--forest-deep);
+}
+
+.landing-about-section {
+  background: var(--card);
+}
+
+.landing-about-mark {
+  border-color: var(--line);
+}
+
+.landing-cta-section {
+  background:
+    radial-gradient(ellipse at 88% 12%, rgb(74 136 120 / 25%), transparent 34%),
+    var(--forest-deep);
+}
+
+.landing-footer {
+  background: #102d2b;
+}
+
+.landing-header ~ main.landing-product-page,
+.landing-header ~ main.account-page,
+.landing-header ~ main.dashboard-page {
+  background:
+    radial-gradient(ellipse at 88% 8%, rgb(191 215 203 / 40%), transparent 34%),
+    var(--paper);
+}
+
+.landing-header ~ main.landing-product-page .landing-privacy-content {
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--card);
+  padding: clamp(1.5rem, 5vw, 3rem);
+  box-shadow: 0 18px 48px rgb(23 46 44 / 6%);
+}
+
+.landing-header ~ main.landing-product-page .landing-privacy-content > p:not(.landing-kicker) {
+  color: var(--ink-soft);
+}
+
+.landing-header ~ main.account-page .account-panel,
+.landing-header ~ main .tool-workspace,
+.landing-header ~ main .workspace-panel,
+.landing-header ~ main .activity-section {
+  border-color: var(--line);
+  border-radius: 1.25rem;
+  background: var(--card);
+  box-shadow: 0 16px 40px rgb(23 46 44 / 6%);
+}
+
+.landing-header ~ main.account-page .account-form input,
+.landing-header ~ main .tool-form input,
+.landing-header ~ main .tool-form select,
+.landing-header ~ main .tool-form textarea,
+.landing-header ~ main .app-field input,
+.landing-header ~ main .app-field select,
+.landing-header ~ main .app-field textarea,
+.landing-header ~ main .caption-row textarea,
+.landing-header ~ main .caption-duration input {
+  border-color: var(--line);
+  border-radius: 0.65rem;
+  background: var(--card);
+}
+
+.landing-header ~ main.dashboard-page .dashboard-inner {
+  width: min(100%, 1080px);
+}
+
+.landing-header ~ main .caption-dropzone {
+  border-color: #9eb8ad;
+  border-radius: 0.9rem;
+  background: var(--warm);
+  color: var(--ink-soft);
+}
+
+.landing-header ~ main .caption-dropzone:hover,
+.landing-header ~ main .caption-dropzone.is-dragging {
+  border-color: var(--forest);
+  background: var(--sage-light);
+}
+
+.landing-header ~ main .caption-player-note,
+.landing-header ~ main .caption-save-note,
+.landing-header ~ main .caption-upload-percent,
+.landing-header ~ main .caption-pagination > span,
+.landing-header ~ main .caption-editor-actions > span,
+.landing-header ~ main .caption-video-main > p {
+  color: var(--muted-foreground);
+}
+
+.landing-header ~ main .caption-video-card {
+  border-color: var(--line);
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+
+@media (max-width: 640px) {
+  .landing-header ~ main.dashboard-page {
+    padding-inline: 1rem;
+  }
+
+  .landing-header ~ main.landing-product-page .landing-privacy-content {
+    border-radius: 1.1rem;
+    padding: 1.25rem;
+  }
+}

@@ -294,12 +294,22 @@ export function ChatWorkspace() {
             void sendMessage();
           }}
         >
+          <label htmlFor="chat-message" className="sr-only">
+            Message
+          </label>
           <textarea
+            id="chat-message"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
+                if (
+                  event.nativeEvent.isComposing ||
+                  event.nativeEvent.keyCode === 229
+                ) {
+                  return;
+                }
                 void sendMessage();
               }
             }}

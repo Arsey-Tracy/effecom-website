@@ -94,10 +94,15 @@ export function AccountForm({ mode }: AccountFormProps) {
           <label>
             First name
             <input
+              id="account-first-name"
               autoComplete="given-name"
               maxLength={150}
               required
               disabled={loading}
+              aria-invalid={fieldErrors.firstName ? true : undefined}
+              aria-describedby={
+                fieldErrors.firstName ? "account-first-name-error" : undefined
+              }
               value={firstName}
               onChange={(event) => {
                 setFirstName(event.target.value);
@@ -105,17 +110,24 @@ export function AccountForm({ mode }: AccountFormProps) {
               }}
             />
             {fieldErrors.firstName && (
-              <span className="tool-error">{fieldErrors.firstName}</span>
+              <span id="account-first-name-error" className="tool-error">
+                {fieldErrors.firstName}
+              </span>
             )}
           </label>
         )}
         <label>
           Email
           <input
+            id="account-email"
             autoComplete="email"
             type="email"
             required
             disabled={loading}
+            aria-invalid={fieldErrors.email ? true : undefined}
+            aria-describedby={
+              fieldErrors.email ? "account-email-error" : undefined
+            }
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
@@ -123,18 +135,25 @@ export function AccountForm({ mode }: AccountFormProps) {
             }}
           />
           {fieldErrors.email && (
-            <span className="tool-error">{fieldErrors.email}</span>
+            <span id="account-email-error" className="tool-error">
+              {fieldErrors.email}
+            </span>
           )}
         </label>
         <label>
           Password
           <span className="account-password-wrap">
             <input
+              id="account-password"
               autoComplete={isRegister ? "new-password" : "current-password"}
               type={showPassword ? "text" : "password"}
               minLength={isRegister ? 8 : undefined}
               required
               disabled={loading}
+              aria-invalid={fieldErrors.password ? true : undefined}
+              aria-describedby={
+                fieldErrors.password ? "account-password-error" : undefined
+              }
               value={password}
               onChange={(event) => {
                 setPassword(event.target.value);
@@ -153,18 +172,27 @@ export function AccountForm({ mode }: AccountFormProps) {
             </button>
           </span>
           {fieldErrors.password && (
-            <span className="tool-error">{fieldErrors.password}</span>
+            <span id="account-password-error" className="tool-error">
+              {fieldErrors.password}
+            </span>
           )}
         </label>
         {isRegister && (
           <label>
             Confirm password
             <input
+              id="account-confirm-password"
               autoComplete="new-password"
               type={showPassword ? "text" : "password"}
               minLength={8}
               required
               disabled={loading}
+              aria-invalid={fieldErrors.confirmPassword ? true : undefined}
+              aria-describedby={
+                fieldErrors.confirmPassword
+                  ? "account-confirm-password-error"
+                  : undefined
+              }
               value={confirmPassword}
               onChange={(event) => {
                 setConfirmPassword(event.target.value);
@@ -172,7 +200,9 @@ export function AccountForm({ mode }: AccountFormProps) {
               }}
             />
             {fieldErrors.confirmPassword && (
-              <span className="tool-error">{fieldErrors.confirmPassword}</span>
+              <span id="account-confirm-password-error" className="tool-error">
+                {fieldErrors.confirmPassword}
+              </span>
             )}
           </label>
         )}
