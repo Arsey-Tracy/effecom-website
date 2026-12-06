@@ -8,6 +8,7 @@ import { routes } from "@/lib/routes";
 export type GuestUsage = {
   translations_used: number;
   translations_limit: number;
+  translation_char_limit: number;
   transcriptions_used: number;
   transcriptions_limit: number;
   audio_seconds_used: number;

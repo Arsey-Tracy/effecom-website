@@ -198,8 +198,23 @@ export function TranslationWorkspace({
   }
 
   async function handleTranslate() {
-    if (!sourceText.trim()) {
+    const text = sourceText.trim();
+    if (!text) {
       setError("Please enter text to translate.");
+      return;
+    }
+    if (audience === "guest" && !guestUsage) {
+      setError("Guest translation limits are still loading. Please try again.");
+      return;
+    }
+    const characterLimit =
+      audience === "guest" && guestUsage
+        ? Math.min(maxLength, guestUsage.translation_char_limit)
+        : maxLength;
+    if (text.length > characterLimit) {
+      setError(
+        `Keep the text to ${characterLimit} characters or fewer per request.`,
+      );
       return;
     }
     setError("");
@@ -213,7 +228,7 @@ export function TranslationWorkspace({
         target_language: string;
         source_language?: string;
       } = {
-        text: sourceText.trim(),
+        text,
         target_language: targetLanguage,
       };
       if (sourceLanguage) {
@@ -298,6 +313,10 @@ export function TranslationWorkspace({
   const sourceLangName =
     languages.find((l) => l.code === (detectedLanguage || sourceLanguage))
       ?.name ?? (detectedLanguage || sourceLanguage);
+  const inputMaxLength =
+    audience === "guest" && guestUsage
+      ? Math.min(maxLength, guestUsage.translation_char_limit)
+      : maxLength;
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto">
@@ -422,7 +441,7 @@ export function TranslationWorkspace({
                 setDetectedLanguage(null);
                 clearTranslationResult();
               }}
-              maxLength={maxLength}
+              maxLength={inputMaxLength}
               rows={7}
               placeholder="Enter text to translate…"
               className="w-full resize-none border-0 bg-transparent p-0 text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0"
@@ -453,7 +472,7 @@ export function TranslationWorkspace({
                 )}
               </div>
               <span>
-                {sourceText.length}/{maxLength}
+                {sourceText.length}/{inputMaxLength}
               </span>
             </div>
           </div>
