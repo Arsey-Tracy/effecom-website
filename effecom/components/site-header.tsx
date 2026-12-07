@@ -45,12 +45,12 @@ export function SiteHeader() {
     : { label: "Sign in", href: "/login" };
 
   return (
-    <header className="site-header landing-header sticky top-0 z-50">
-      <div className="landing-header-inner">
+    <header className="landing-header lp-header sticky top-0 z-50">
+      <div className="lp-container lp-header-inner">
         <Link
           href={siteContent.links.home}
           aria-label={`${siteContent.brand.name} home`}
-          className="landing-brand"
+          className="lp-brand"
           onClick={closeMenu}
         >
           <Image
@@ -59,36 +59,36 @@ export function SiteHeader() {
             width={48}
             height={48}
             priority
-            className="landing-brand-image"
+            className="lp-brand-image"
           />
-          <span>
-            <span className="landing-brand-name">{siteContent.brand.name}</span>
-            <span className="landing-brand-tagline">{siteContent.brand.tagline}</span>
+          <span className="lp-brand-text">
+            <span className="lp-brand-name">{siteContent.brand.name}</span>
+            <span className="lp-brand-tagline">{siteContent.brand.tagline}</span>
           </span>
         </Link>
 
-        <nav aria-label="Main navigation" className="landing-nav">
+        <nav aria-label="Main navigation" className="lp-nav">
           <Link
             href="/"
-            className="landing-nav-link"
+            className="lp-nav-link"
             aria-current={pathname === "/" ? "page" : undefined}
           >
             Home
           </Link>
           <details
-            className="landing-products-menu"
+            className="lp-products"
             data-active={pathname.startsWith("/products/") || undefined}
           >
-            <summary>
+            <summary className="lp-nav-link">
               Products
               <ChevronDown aria-hidden="true" className="size-4" />
             </summary>
-            <div className="landing-products-popover">
+            <div className="lp-products-popover">
               {siteContent.tools.map((tool) => (
                 <Link
                   href={`/products/${tool.slug}`}
                   key={tool.slug}
-                  className="landing-products-link"
+                  className="lp-products-link"
                   aria-current={pathname === `/products/${tool.slug}` ? "page" : undefined}
                 >
                   <span>{tool.title}</span>
@@ -99,21 +99,24 @@ export function SiteHeader() {
           </details>
           <Link
             href={localHref("#about", pathname)}
-            className="landing-nav-link"
+            className="lp-nav-link"
             aria-current={pathname === "/#about" ? "page" : undefined}
           >
             About
           </Link>
           <Link
             href={accountLink.href}
-            className="landing-nav-link"
+            className="lp-nav-link"
             aria-current={pathname === accountLink.href ? "page" : undefined}
           >
             {accountLink.label}
           </Link>
         </nav>
 
-        <Link className="landing-header-cta" href={localHref("#tools", pathname)}>
+        <Link
+          className="lp-btn lp-btn-primary lp-btn-sm lp-header-cta"
+          href={localHref("#tools", pathname)}
+        >
           Try EFFECOM
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </Link>
@@ -121,7 +124,7 @@ export function SiteHeader() {
         <button
           ref={toggleRef}
           type="button"
-          className="landing-menu-toggle"
+          className="lp-menu-toggle"
           aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
@@ -139,11 +142,11 @@ export function SiteHeader() {
         id="mobile-navigation"
         aria-label="Mobile navigation"
         hidden={!menuOpen}
-        className="landing-mobile-nav"
+        className="lp-mobile-nav"
       >
         <Link href="/" onClick={closeMenu} aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
         <a href={localHref("#tools", pathname)} onClick={closeMenu}>Products</a>
-        <div className="landing-mobile-products">
+        <div className="lp-mobile-products">
           {siteContent.tools.map((tool) => (
             <Link
               href={`/products/${tool.slug}`}
@@ -164,7 +167,7 @@ export function SiteHeader() {
           {accountLink.label}
         </Link>
         <Link
-          className="landing-mobile-cta"
+          className="lp-btn lp-btn-primary lp-mobile-cta"
           href={localHref("#tools", pathname)}
           onClick={closeMenu}
         >
