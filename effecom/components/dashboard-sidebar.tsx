@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   AudioLines,
   Captions,
   House,
   Languages,
-  PanelLeftClose,
-  PanelLeftOpen,
+  LogOut,
   MessageCircle,
   PersonStanding,
   Settings,
@@ -16,8 +16,27 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { routes } from "@/lib/routes";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-const navigation = [
+type NavigationItem = {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+};
+
+const navigation: readonly NavigationItem[] = [
   { label: "Overview", href: routes.dashboard, icon: House },
   { label: "Speech to text", href: routes.dashboardStt, icon: AudioLines },
   { label: "Text to speech", href: routes.dashboardTts, icon: Volume2 },
@@ -27,71 +46,131 @@ const navigation = [
   { label: "Text to sign", href: routes.dashboardSlt, icon: PersonStanding },
 ];
 
-const accountNavigation = [
+const accountNavigation: readonly NavigationItem[] = [
   { label: "Profile", href: routes.dashboardProfile, icon: UserRound },
   { label: "Settings", href: routes.dashboardSettings, icon: Settings },
 ];
 
 type DashboardSidebarProps = {
-  pathname: string;
-  collapsed: boolean;
-  onToggle: () => void;
+  account: { email: string; first_name: string } | null;
+  onSignOut: () => void;
+  signingOut: boolean;
 };
 
 export function DashboardSidebar({
-  pathname,
-  collapsed,
-  onToggle,
+  account,
+  onSignOut,
+  signingOut,
 }: DashboardSidebarProps) {
-  function renderLinks(
-    items: ReadonlyArray<{ label: string; href: string; icon: LucideIcon }>,
-  ) {
-    return items.map(({ label, href, icon: Icon }) => {
-      const active = href === routes.dashboard
-        ? pathname === href
-        : pathname === href || pathname.startsWith(`${href}/`);
+  const pathname = usePathname();
+  const { setOpenMobile, isMobile } = useSidebar();
 
+  function isActive(href: string) {
+    return href === routes.dashboard
+      ? pathname === href
+      : pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  function renderLinks(items: readonly NavigationItem[]) {
+    return items.map(({ label, href, icon: Icon }) => {
+      const active = isActive(href);
       return (
-        <Link
-          key={href}
-          href={href}
-          aria-current={active ? "page" : undefined}
-          aria-label={collapsed ? label : undefined}
-          title={collapsed ? label : undefined}
-          className={`dashboard-nav-link${active ? " is-active" : ""}`}
-        >
-          <Icon aria-hidden="true" className="size-4" />
-          <span className="dashboard-nav-link-label">{label}</span>
-        </Link>
+        <SidebarMenuItem key={href}>
+          <SidebarMenuButton
+            isActive={active}
+            tooltip={label}
+            aria-current={active ? "page" : undefined}
+            render={
+              <Link
+                href={href}
+                onClick={() => {
+                  if (isMobile) setOpenMobile(false);
+                }}
+              />
+            }
+          >
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
       );
     });
   }
 
+  const displayName =
+    account?.first_name?.trim() ||
+    account?.email?.split("@")[0] ||
+    "EFFECOM user";
+  const initials = displayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+
   return (
-    <aside className="dashboard-sidebar" aria-label="Workspace navigation">
-      <div className="dashboard-sidebar-header">
-        <p className="dashboard-nav-label">Workspace</p>
-        <button
-          type="button"
-          className="dashboard-sidebar-toggle"
-          onClick={onToggle}
-          aria-controls="workspace-sidebar-navigation"
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+    <Sidebar collapsible="icon" variant="inset">
+      <SidebarHeader>
+        <Link
+          href="/dashboard"
+          className="flex h-12 items-center gap-3 px-2 text-foreground no-underline group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+          aria-label="EFFECOM dashboard"
         >
-          {collapsed
-            ? <PanelLeftOpen aria-hidden="true" className="size-4" />
-            : <PanelLeftClose aria-hidden="true" className="size-4" />}
-        </button>
-      </div>
-      <nav id="workspace-sidebar-navigation" aria-label="Workspace">
-        {renderLinks(navigation)}
-      </nav>
-      <p className="dashboard-nav-label dashboard-account-label">Account</p>
-      <nav aria-label="Account">
-        {renderLinks(accountNavigation)}
-      </nav>
-    </aside>
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
+            E
+          </span>
+          <span className="font-heading text-base font-semibold tracking-[0.04em] group-data-[collapsible=icon]:hidden">
+            EFFECOM
+          </span>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+          <SidebarMenu>{renderLinks(navigation)}</SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Account</SidebarGroupLabel>
+          <SidebarMenu>{renderLinks(accountNavigation)}</SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="border-t border-sidebar-border">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size="lg"
+              tooltip={displayName}
+              render={
+                <Link
+                  href={routes.dashboardProfile}
+                  onClick={() => {
+                    if (isMobile) setOpenMobile(false);
+                  }}
+                />
+              }
+            >
+              <Avatar size="sm">
+                <AvatarFallback>{initials || "U"}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1 text-left">
+                <div className="truncate text-sm font-medium">{displayName}</div>
+                <div className="truncate text-xs text-muted-foreground">
+                  {account?.email ?? "Account"}
+                </div>
+              </div>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip="Sign out"
+              disabled={signingOut}
+              onClick={onSignOut}
+            >
+              <LogOut aria-hidden="true" />
+              <span>{signingOut ? "Signing out…" : "Sign out"}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
   );
 }

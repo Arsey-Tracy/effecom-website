@@ -34,6 +34,14 @@
 }
 
 :root {
+  --sidebar: var(--paper);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--forest);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--sage-light);
+  --sidebar-accent-foreground: var(--forest-deep);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--ring);
   --shadow-grey-50: #f0f1f5;
   --shadow-grey-100: #e0e3eb;
   --shadow-grey-200: #c1c8d7;
