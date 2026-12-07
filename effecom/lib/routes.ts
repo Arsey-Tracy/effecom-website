@@ -8,6 +8,7 @@ export const routes = {
   dashboardTranslation: "/dashboard/translation",
   dashboardChat: "/dashboard/chat",
   dashboardCaptions: "/dashboard/captions",
+  dashboardSlt: "/dashboard/slt",
   dashboardProfile: "/dashboard/profile",
   dashboardSettings: "/dashboard/settings",
   guestTools: "/tools",
@@ -47,6 +48,7 @@ export const dashboardNavigation = [
   { label: "Translation", href: routes.dashboardTranslation },
   { label: "Chat", href: routes.dashboardChat },
   { label: "Captions", href: routes.dashboardCaptions },
+  { label: "Text to sign", href: routes.dashboardSlt },
 ] as const;
 
 export const accountNavigation = [

@@ -9,6 +9,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   MessageCircle,
+  PersonStanding,
   Settings,
   UserRound,
   Volume2,
@@ -23,6 +24,7 @@ const navigation = [
   { label: "Translation", href: routes.dashboardTranslation, icon: Languages },
   { label: "Chat", href: routes.dashboardChat, icon: MessageCircle },
   { label: "Captions", href: routes.dashboardCaptions, icon: Captions },
+  { label: "Text to sign", href: routes.dashboardSlt, icon: PersonStanding },
 ];
 
 const accountNavigation = [

@@ -8,6 +8,7 @@ import {
   AudioLines,
   Captions,
   Languages,
+  PersonStanding,
   Volume2,
 } from "lucide-react";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -50,6 +51,12 @@ const toolCards = [
     description: "Transcribe, edit, and export timed captions for your video files.",
     href: routes.dashboardCaptions,
     icon: Captions,
+  },
+  {
+    title: "Text to sign",
+    description: "Explore text-to-Uganda Sign Language signing with Effecom.",
+    href: routes.dashboardSlt,
+    icon: PersonStanding,
   },
 ];
 

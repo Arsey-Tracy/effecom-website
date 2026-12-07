@@ -13,6 +13,7 @@ test("authenticated tier is scoped to /dashboard", () => {
   assert.equal(isDashboardPath("/dashboard"), true);
   assert.equal(isDashboardPath("/dashboard/tts"), true);
   assert.equal(isDashboardPath("/dashboard/captions/123"), true);
+  assert.equal(isDashboardPath("/dashboard/slt"), true);
 });
 
 test("guest tool routes are outside the authenticated tier", () => {
