@@ -7,6 +7,7 @@ import {
   ArrowRight,
   AudioLines,
   Captions,
+  History,
   Languages,
   PersonStanding,
   Volume2,
@@ -103,111 +104,128 @@ export function DashboardOverview() {
 
   return (
     <main id="main-content" className="dashboard-page">
-      <div className="dashboard-inner flex flex-col gap-8">
-        <div className="dashboard-heading">
+      <div className="dashboard-inner lp-overview">
+        <section className="lp-overview-hero">
           <div>
-            <p className="landing-kicker">EFFECOM WORKSPACE</p>
+            <p className="lp-dash-kicker">EFFECOM WORKSPACE</p>
             <h1>
               {account?.first_name
                 ? `Welcome back, ${account.first_name}`
                 : "Welcome to your workspace"}
             </h1>
             {account && (
-              <p className="text-muted-foreground">
-                Signed in as {account.email}
+              <p className="lp-overview-signed-in">
+                Signed in as <span>{account.email}</span>
               </p>
             )}
           </div>
-        </div>
+          <Link href={routes.dashboardTranslation} className="lp-dash-btn lp-dash-btn-primary">
+            Start translating
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        </section>
 
         {error && (
-          <p className="tool-error" role="alert">
+          <p className="lp-dash-alert" role="alert">
             {error}
           </p>
         )}
 
-        {/* 4 Tool Cards */}
         <section aria-labelledby="workspace-tools-heading">
-          <h2 id="workspace-tools-heading" className="sr-only">
-            Workspace Tools
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="lp-overview-section-head">
+            <h2 id="workspace-tools-heading">Your tools</h2>
+            <p>Pick a tool to get started.</p>
+          </div>
+          <div className="lp-tool-grid">
             {toolCards.map(({ title, description, href, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-xs hover:border-primary/50 hover:shadow-md transition-all"
-              >
-                <div className="flex flex-col gap-3">
-                  <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                    <Icon className="size-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-bold text-foreground">
-                      {title}
-                    </h3>
-                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                      {description}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-primary group-hover:translate-x-0.5 transition-transform">
-                  <span>Open workspace</span>
-                  <ArrowRight className="size-3.5" />
-                </div>
+              <Link key={href} href={href} className="lp-tool-card">
+                <span className="lp-tool-card-icon">
+                  <Icon aria-hidden="true" className="size-5" />
+                </span>
+                <span className="lp-tool-card-body">
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </span>
+                <span className="lp-tool-card-link">
+                  Open workspace
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </span>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* Activity Section */}
         {loading ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            Loading your activity…
-          </p>
+          <section className="lp-activity" aria-busy="true">
+            <div className="lp-overview-section-head">
+              <h2>Recent activity</h2>
+            </div>
+            <p role="status" className="lp-activity-loading">
+              Loading your activity…
+            </p>
+          </section>
         ) : (
-          <section className="activity-section">
-            <h2>Recent activity</h2>
+          <section className="lp-activity activity-section">
+            <div className="lp-overview-section-head">
+              <h2>Recent activity</h2>
+              <p>Your latest signed-in requests.</p>
+            </div>
             {activities.length === 0 ? (
-              <p className="activity-empty">
-                Your successful signed-in speech and translation requests will
-                appear here.
-              </p>
+              <div className="lp-activity-empty">
+                <span aria-hidden="true">
+                  <History className="size-5" />
+                </span>
+                <p>
+                  Your successful signed-in speech and translation requests will
+                  appear here.
+                </p>
+              </div>
             ) : (
-              <ol className="activity-list">
+              <ol className="lp-activity-list">
                 {activities.map((activity) => (
-                  <li key={activity.id} className="activity-card">
-                    <div className="activity-card-heading">
-                      <h3>
-                        {activity.tool === "tts"
-                          ? "Text-to-Speech"
-                          : activity.tool === "stt"
-                            ? "Speech-to-Text"
-                            : "Translation"}
-                      </h3>
-                      <time dateTime={activity.created_at}>
-                        {new Date(activity.created_at).toLocaleString()}
-                      </time>
+                  <li key={activity.id} className="lp-activity-item">
+                    <span className="lp-activity-icon" aria-hidden="true">
+                      {activity.tool === "tts" ? (
+                        <Volume2 className="size-4" />
+                      ) : activity.tool === "stt" ? (
+                        <AudioLines className="size-4" />
+                      ) : (
+                        <Languages className="size-4" />
+                      )}
+                    </span>
+                    <div className="lp-activity-main">
+                      <div className="lp-activity-head">
+                        <h3>
+                          {activity.tool === "tts"
+                            ? "Text-to-Speech"
+                            : activity.tool === "stt"
+                              ? "Speech-to-Text"
+                              : "Translation"}
+                        </h3>
+                        {activity.tool === "tts" ? (
+                          <span className="lp-activity-badge">
+                            {activity.language.toUpperCase()} · {activity.voice}
+                          </span>
+                        ) : activity.tool === "stt" ? (
+                          <span className="lp-activity-badge">
+                            {activity.language.toUpperCase()}
+                          </span>
+                        ) : (
+                          <span className="lp-activity-badge">
+                            {(activity.source_language || "").toUpperCase()} →{" "}
+                            {(activity.target_language || "").toUpperCase()}
+                          </span>
+                        )}
+                        <time dateTime={activity.created_at}>
+                          {new Date(activity.created_at).toLocaleString()}
+                        </time>
+                      </div>
+                      <p className="lp-activity-text">{activity.text}</p>
+                      <details className="lp-activity-details">
+                        <summary>View provider result</summary>
+                        <pre>{JSON.stringify(activity.result, null, 2)}</pre>
+                      </details>
                     </div>
-                    <p className="activity-source">{activity.text}</p>
-                    {activity.tool === "tts" ? (
-                      <p className="activity-meta">
-                        {activity.language.toUpperCase()} · {activity.voice}
-                      </p>
-                    ) : activity.tool === "stt" ? (
-                      <p className="activity-meta">
-                        {activity.language.toUpperCase()}
-                      </p>
-                    ) : (
-                      <p className="activity-meta">
-                        {(activity.source_language || "").toUpperCase()} →{" "}
-                        {(activity.target_language || "").toUpperCase()}
-                      </p>
-                    )}
-                    <details>
-                      <summary>View provider result</summary>
-                      <pre>{JSON.stringify(activity.result, null, 2)}</pre>
-                    </details>
                   </li>
                 ))}
               </ol>

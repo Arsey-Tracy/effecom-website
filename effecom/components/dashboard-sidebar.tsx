@@ -108,32 +108,32 @@ export function DashboardSidebar({
     .join("");
 
   return (
-    <Sidebar collapsible="icon" variant="inset">
+    <Sidebar collapsible="icon" variant="inset" className="lp-dash-sidebar">
       <SidebarHeader>
         <Link
           href="/dashboard"
-          className="flex h-12 items-center gap-3 px-2 text-foreground no-underline group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+          className="lp-dash-brand group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
           aria-label="EFFECOM dashboard"
         >
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
+          <span className="lp-dash-brand-mark">
             E
           </span>
-          <span className="font-heading text-base font-semibold tracking-[0.04em] group-data-[collapsible=icon]:hidden">
+          <span className="lp-dash-brand-name group-data-[collapsible=icon]:hidden">
             EFFECOM
           </span>
         </Link>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+          <SidebarGroupLabel className="lp-dash-group-label">Workspace</SidebarGroupLabel>
           <SidebarMenu>{renderLinks(navigation)}</SidebarMenu>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>Account</SidebarGroupLabel>
+          <SidebarGroupLabel className="lp-dash-group-label">Account</SidebarGroupLabel>
           <SidebarMenu>{renderLinks(accountNavigation)}</SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t border-sidebar-border">
+      <SidebarFooter className="lp-dash-sidebar-footer">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -151,9 +151,9 @@ export function DashboardSidebar({
               <Avatar size="sm">
                 <AvatarFallback>{initials || "U"}</AvatarFallback>
               </Avatar>
-              <div className="min-w-0 flex-1 text-left">
-                <div className="truncate text-sm font-medium">{displayName}</div>
-                <div className="truncate text-xs text-muted-foreground">
+              <div className="lp-dash-user">
+                <div className="lp-dash-user-name">{displayName}</div>
+                <div className="lp-dash-user-email">
                   {account?.email ?? "Account"}
                 </div>
               </div>

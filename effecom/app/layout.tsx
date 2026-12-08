@@ -3,6 +3,7 @@ import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import "./landing.css";
+import "./dashboard.css";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",

@@ -60,29 +60,42 @@ export function ChatWorkspace() {
     }
   }
 
-  async function loadConversations() {
-    setLoading(true);
-    setError("");
-    try {
-      const page = await apiRequest<ConversationPage>(
-        "/api/v1/chat/conversations/",
-      );
-      setConversations(page.results);
-      if (page.results.length > 0) {
-        await loadConversation(page.results[0].id);
-      } else {
-        setActiveId(null);
-        setMessages([]);
-      }
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not load chats.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    void loadConversations();
+    let active = true;
+
+    async function initializeConversations() {
+      try {
+        const page = await apiRequest<ConversationPage>(
+          "/api/v1/chat/conversations/",
+        );
+        if (!active) return;
+
+        setConversations(page.results);
+        const firstConversation = page.results[0];
+        if (firstConversation) {
+          setActiveId(firstConversation.id);
+          const detail = await apiRequest<ConversationDetail>(
+            `/api/v1/chat/conversations/${firstConversation.id}/`,
+          );
+          if (!active) return;
+          setMessages(detail.messages);
+        } else {
+          setActiveId(null);
+          setMessages([]);
+        }
+      } catch (cause) {
+        if (active) {
+          setError(cause instanceof Error ? cause.message : "Could not load chats.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void initializeConversations();
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {

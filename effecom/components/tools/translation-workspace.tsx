@@ -319,7 +319,7 @@ export function TranslationWorkspace({
       : maxLength;
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto">
+    <div className="flex flex-col gap-6 w-full max-w-5xl">
       {audience === "guest" && (
         <GuestQuotaBar usage={guestUsage} toolType="translation" />
       )}
@@ -328,7 +328,7 @@ export function TranslationWorkspace({
       {setupErrors.length > 0 && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+          className="lp-tool-alert"
         >
           <p>{setupErrors.join(" ")}</p>
           <button
@@ -353,7 +353,7 @@ export function TranslationWorkspace({
           <div className="flex items-center gap-2">
             <label
               htmlFor="translation-source-language"
-              className="text-xs font-medium text-muted-foreground"
+              className="text-sm font-semibold text-foreground"
             >
               From
             </label>
@@ -365,7 +365,7 @@ export function TranslationWorkspace({
                 clearTranslationResult();
               }}
               id="translation-source-language"
-              className="h-9 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
               disabled={translating}
             >
               <option value="">Detect language</option>
@@ -397,7 +397,7 @@ export function TranslationWorkspace({
           <div className="flex items-center gap-2">
             <label
               htmlFor="translation-target-language"
-              className="text-xs font-medium text-muted-foreground"
+              className="text-sm font-semibold text-foreground"
             >
               To
             </label>
@@ -408,7 +408,7 @@ export function TranslationWorkspace({
                 clearTranslationResult();
               }}
               id="translation-target-language"
-              className="h-9 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
               disabled={translating}
             >
               {languages
@@ -535,7 +535,7 @@ export function TranslationWorkspace({
               languages.length === 0 ||
               !sourceText.trim()
             }
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
           >
             {translating ? (
               <>

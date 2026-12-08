@@ -147,7 +147,7 @@ export function SpeechWorkspace({
   }
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-3xl mx-auto">
+    <div className="flex flex-col gap-6 w-full max-w-3xl">
       {audience === "guest" && (
         <GuestQuotaBar usage={guestUsage} toolType="stt" />
       )}
@@ -156,12 +156,12 @@ export function SpeechWorkspace({
 
       <form
         onSubmit={handleTranscribe}
-        className="rounded-2xl border border-border bg-card p-6 shadow-sm flex flex-col gap-5"
+        className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-7 flex flex-col gap-5"
       >
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="stt-language"
-            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            className="text-sm font-semibold text-foreground"
           >
             Spoken language
           </label>
@@ -170,7 +170,7 @@ export function SpeechWorkspace({
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
             disabled={loading || sttLanguages.length === 0}
-            className="h-10 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+            className="h-11 rounded-xl border border-input bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
           >
             {sttLanguages.map(({ code, name }) => (
               <option key={code} value={code}>
@@ -182,7 +182,7 @@ export function SpeechWorkspace({
 
         {/* Drop zone */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="text-sm font-semibold text-foreground">
             Audio recording
           </span>
 
@@ -258,7 +258,7 @@ export function SpeechWorkspace({
           <button
             type="submit"
             disabled={loading || !file}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
           >
             {loading ? (
               <>
@@ -277,7 +277,7 @@ export function SpeechWorkspace({
 
       {/* Transcript Card */}
       {transcript && (
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm flex flex-col gap-3">
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-7 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">
               Transcription result

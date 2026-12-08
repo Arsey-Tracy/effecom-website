@@ -98,20 +98,20 @@ export function DashboardShell({
 
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="flex min-h-svh w-full">
+      <div className="lp-dash flex min-h-svh w-full">
         <DashboardSidebar
           account={account}
           onSignOut={signOut}
           signingOut={signingOut}
         />
-        <SidebarInset className="min-w-0 bg-[#f4f7f5]">
-          <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center gap-3 border-b border-border/80 bg-background/95 px-3 backdrop-blur-md sm:px-5">
-            <SidebarTrigger className="size-10 shrink-0" />
+        <SidebarInset className="lp-dash-inset min-w-0">
+          <header className="lp-dash-header">
+            <SidebarTrigger className="lp-dash-trigger" />
             <DashboardBreadcrumb pathname={pathname} />
-            <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <div className="lp-dash-header-actions">
               <Link
                 href="/"
-                className="hidden min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
+                className="lp-dash-public-link"
               >
                 Public site
               </Link>
@@ -123,7 +123,7 @@ export function DashboardShell({
             </div>
           </header>
           {error && (
-            <p className="m-0 border-b border-destructive/20 bg-destructive/10 px-4 py-2 text-sm text-destructive" role="alert">
+            <p className="lp-dash-banner-error" role="alert">
               {error}
             </p>
           )}
@@ -165,7 +165,7 @@ function DashboardBreadcrumb({ pathname }: { pathname: string }) {
           </>
         )}
         <BreadcrumbItem className="min-w-0">
-          <BreadcrumbPage className="block max-w-[180px] truncate sm:max-w-[260px]">
+          <BreadcrumbPage className="lp-dash-crumb-page">
             {current}
           </BreadcrumbPage>
         </BreadcrumbItem>
@@ -196,14 +196,15 @@ function AccountMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="grid size-10 place-items-center rounded-full border border-border bg-background outline-none transition-colors hover:bg-muted"
+        className="lp-dash-account-trigger"
         aria-label={`Open account menu for ${displayName}`}
       >
         <Avatar size="sm">
           <AvatarFallback>{initials || "U"}</AvatarFallback>
         </Avatar>
+        <span className="lp-dash-account-name">{displayName}</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="lp-dash-menu w-60">
         <DropdownMenuLabel>
           <div className="truncate text-sm text-foreground">{displayName}</div>
           {account?.email && (

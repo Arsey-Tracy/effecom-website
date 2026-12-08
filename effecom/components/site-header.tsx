@@ -3,9 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { siteContent } from "@/lib/site-content";
+
+function subscribeToSessionCookie(onStoreChange: () => void) {
+  window.addEventListener("focus", onStoreChange);
+  document.addEventListener("visibilitychange", onStoreChange);
+  return () => {
+    window.removeEventListener("focus", onStoreChange);
+    document.removeEventListener("visibilitychange", onStoreChange);
+  };
+}
+
+function getSessionCookieSnapshot() {
+  return document.cookie.includes("effecom_session");
+}
 
 function localHref(href: string, pathname: string) {
   if (!href.startsWith("#")) return href;
@@ -14,15 +27,13 @@ function localHref(href: string, pathname: string) {
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [hasSession, setHasSession] = useState(false);
+  const hasSession = useSyncExternalStore(
+    subscribeToSessionCookie,
+    getSessionCookieSnapshot,
+    () => false,
+  );
   const toggleRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
-
-  useEffect(() => {
-    if (typeof document !== "undefined") {
-      setHasSession(document.cookie.includes("effecom_session"));
-    }
-  }, []);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {

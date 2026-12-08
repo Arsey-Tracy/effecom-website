@@ -157,7 +157,7 @@ export function VoiceWorkspace({
   const maxLength = options?.max_text_length || 2000;
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-3xl mx-auto">
+    <div className="flex flex-col gap-6 w-full max-w-3xl">
       {audience === "guest" && (
         <GuestQuotaBar usage={guestUsage} toolType="tts" />
       )}
@@ -166,13 +166,13 @@ export function VoiceWorkspace({
 
       <form
         onSubmit={handleGenerate}
-        className="rounded-2xl border border-border bg-card p-6 shadow-sm flex flex-col gap-5"
+        className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-7 flex flex-col gap-5"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="tts-language"
-              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              className="text-sm font-semibold text-foreground"
             >
               Language
             </label>
@@ -188,7 +188,7 @@ export function VoiceWorkspace({
                 setAudioUrl(null);
               }}
               disabled={loading || availableLanguages.length === 0}
-              className="h-10 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              className="h-11 rounded-xl border border-input bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
             >
               {availableLanguages.map(({ code, name }) => (
                 <option key={code} value={code}>
@@ -201,7 +201,7 @@ export function VoiceWorkspace({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="tts-voice"
-              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              className="text-sm font-semibold text-foreground"
             >
               Voice
             </label>
@@ -213,7 +213,7 @@ export function VoiceWorkspace({
                 setAudioUrl(null);
               }}
               disabled={loading || availableVoices.length === 0}
-              className="h-10 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              className="h-11 rounded-xl border border-input bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
             >
               {availableVoices.map(({ name }) => (
                 <option key={name} value={name}>
@@ -227,7 +227,7 @@ export function VoiceWorkspace({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="tts-text"
-            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            className="text-sm font-semibold text-foreground"
           >
             Text to speak
           </label>
@@ -242,7 +242,7 @@ export function VoiceWorkspace({
             rows={5}
             placeholder="Write something you would like to hear spoken aloud…"
             disabled={loading}
-            className="w-full rounded-xl border border-border bg-background p-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+            className="w-full rounded-xl border border-input bg-background p-4 text-base leading-relaxed text-foreground placeholder:text-muted-foreground transition-colors hover:border-primary/40 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
           />
           <div className="flex justify-end text-xs text-muted-foreground">
             <span>
@@ -259,7 +259,7 @@ export function VoiceWorkspace({
           <button
             type="submit"
             disabled={loading || !text.trim() || !voice}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
           >
             {loading ? (
               <>

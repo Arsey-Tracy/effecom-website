@@ -39,19 +39,19 @@ export function CopyButton({
   return (
     <button
       type="button"
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-border bg-background hover:bg-muted text-foreground transition-colors disabled:opacity-50 ${className}`}
+      className={`lp-tool-copy ${className}`}
       onClick={handleCopy}
       disabled={!text}
       title="Copy to clipboard"
     >
       {copied ? (
         <>
-          <Check aria-hidden="true" className="size-3.5 text-emerald-600" />
+          <Check aria-hidden="true" className="size-4" />
           <span>Copied</span>
         </>
       ) : (
         <>
-          <Copy aria-hidden="true" className="size-3.5" />
+          <Copy aria-hidden="true" className="size-4" />
           <span>Copy</span>
         </>
       )}
@@ -69,22 +69,21 @@ export function AudioPlayer({
   downloadName?: string;
 }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-border/80 bg-background/80 p-3 shadow-xs">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-          <Volume2 className="size-4 text-primary" />
+    <div className="lp-tool-audio">
+      <div className="lp-tool-audio-head">
+        <div className="lp-tool-audio-title">
+          <Volume2 className="size-4" />
           <span>{title}</span>
         </div>
         <a
           href={src}
           download={downloadName}
-          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
         >
-          <Download className="size-3.5" />
+          <Download className="size-4" />
           <span>Download</span>
         </a>
       </div>
-      <audio controls preload="none" src={src} className="w-full h-10">
+      <audio controls preload="none" src={src}>
         Your browser does not support audio playback.
       </audio>
     </div>
@@ -102,14 +101,13 @@ export function ErrorAlert({
   return (
     <div
       role="alert"
-      className="flex items-start justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+      className="lp-tool-alert"
     >
       <div className="flex-1">{message}</div>
       {onDismiss && (
         <button
           type="button"
           onClick={onDismiss}
-          className="text-xs font-bold opacity-70 hover:opacity-100"
           aria-label="Dismiss error"
         >
           ✕
@@ -149,9 +147,9 @@ export function GuestQuotaBar({
   const remaining = Math.max(0, limit - current);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-      <div className="flex items-center gap-2">
-        <span className="inline-block size-2 rounded-full bg-emerald-500" />
+    <div className="lp-tool-quota">
+      <div>
+        <span className="lp-tool-quota-dot" aria-hidden="true" />
         <span>
           Guest trial:{" "}
           <strong className="text-foreground">
@@ -162,7 +160,6 @@ export function GuestQuotaBar({
       </div>
       <Link
         href={routes.register}
-        className="font-medium text-primary hover:underline"
       >
         Sign in to save history →
       </Link>
